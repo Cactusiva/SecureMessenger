@@ -15,12 +15,12 @@ public class User {
     private final Set<String> allowedLobbies;
 
     /**
-     * Создает нового пользователя с заданным набором разрешенных лобби.
+     * Создает объект пользователя с указанными учетными данными и списком разрешенных лобби.
      *
      * @param username       уникальный логин пользователя
-     * @param salt           криптографическая соль
-     * @param passwordHash   хэш пароля (SHA-256)
-     * @param allowedLobbies множество названий доступных лобби
+     * @param salt           индивидуальная криптографическая соль
+     * @param passwordHash   хэш пароля SHA-256
+     * @param allowedLobbies множество имен лобби, доступных пользователю
      */
     public User(String username, String salt, String passwordHash, Set<String> allowedLobbies) {
         this.username = username;
@@ -32,14 +32,14 @@ public class User {
     /**
      * Возвращает логин пользователя.
      *
-     * @return логин
+     * @return имя пользователя
      */
     public String getUsername() {
         return username;
     }
 
     /**
-     * Возвращает соль пользователя.
+     * Возвращает криптографическую соль пользователя.
      *
      * @return соль в формате Base64
      */
@@ -48,9 +48,9 @@ public class User {
     }
 
     /**
-     * Возвращает хэш пароля.
+     * Возвращает сохраненный хэш пароля пользователя.
      *
-     * @return хэш пароля в формате Base64
+     * @return хэш пароля SHA-256 в формате Base64
      */
     public String getPasswordHash() {
         return passwordHash;
@@ -59,17 +59,17 @@ public class User {
     /**
      * Возвращает неизменяемое множество разрешенных пользователю лобби.
      *
-     * @return множество названий лобби
+     * @return неизменяемое множество имен лобби
      */
     public Set<String> getAllowedLobbies() {
         return Collections.unmodifiableSet(allowedLobbies);
     }
 
     /**
-     * Проверяет, имеет ли пользователь доступ к указанному лобби.
+     * Проверяет, имеет ли пользователь право доступа к указанному лобби.
      *
-     * @param lobbyName название лобби
-     * @return {@code true}, если доступ разрешен
+     * @param lobbyName название проверяемого лобби
+     * @return {@code true}, если доступ к лобби разрешен; {@code false} в противном случае
      */
     public boolean hasAccessToLobby(String lobbyName) {
         return allowedLobbies.contains(lobbyName);

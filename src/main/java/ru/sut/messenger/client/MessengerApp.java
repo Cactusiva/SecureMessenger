@@ -6,10 +6,7 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
-import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.*;
 import javafx.stage.Stage;
 import ru.sut.messenger.common.Protocol;
 
@@ -36,6 +33,11 @@ public class MessengerApp extends Application {
     private Label chatStatusLabel;
     private String currentUsername;
 
+    /**
+     * Инициализирует главное окно JavaFX-приложения и отображает экран авторизации.
+     *
+     * @param stage главное окно (сцена) JavaFX
+     */
     @Override
     public void start(Stage stage) {
         this.primaryStage = stage;
@@ -46,7 +48,7 @@ public class MessengerApp extends Application {
     }
 
     /**
-     * Отображает экран подключения, регистрации и авторизации.
+     * Формирует и отображает сцену подключения к серверу, входа и регистрации пользователя.
      */
     private void showAuthScene() {
         hostField = new TextField("127.0.0.1");
@@ -79,7 +81,7 @@ public class MessengerApp extends Application {
     }
 
     /**
-     * Отображает основное окно чата со списком разрешенных лобби.
+     * Формирует и отображает главное окно чата со списком доступных лобби и областью переписки.
      */
     private void showChatScene() {
         lobbyListView = new ListView<>();
@@ -139,9 +141,9 @@ public class MessengerApp extends Application {
     }
 
     /**
-     * Подключается к серверу (если еще не подключен) и отправляет команду входа или регистрации.
+     * Отправляет на сервер запрос авторизации или регистрации с введенными логином и паролем.
      *
-     * @param command {@link Protocol#CMD_LOGIN} или {@link Protocol#CMD_REGISTER}
+     * @param command команда протокола ({@link Protocol#CMD_LOGIN} или {@link Protocol#CMD_REGISTER})
      */
     private void sendAuthRequest(String command) {
         String login = loginField.getText().trim();
@@ -158,9 +160,9 @@ public class MessengerApp extends Application {
     }
 
     /**
-     * Проверяет и при необходимости устанавливает соединение с сервером.
+     * Проверяет наличие активного подключения к серверу и при необходимости устанавливает его.
      *
-     * @return {@code true}, если соединение установлено
+     * @return {@code true}, если соединение установлено успешно
      */
     private boolean ensureConnected() {
         if (networkClient.isConnected()) {
@@ -180,7 +182,7 @@ public class MessengerApp extends Application {
     }
 
     /**
-     * Отправляет запрос на вход в указанное лобби.
+     * Отправляет серверу запрос на подключение к указанному лобби.
      *
      * @param lobbyName название лобби
      */
@@ -189,7 +191,7 @@ public class MessengerApp extends Application {
     }
 
     /**
-     * Отправляет текстовое сообщение в текущее лобби.
+     * Отправляет введенное пользователем текстовое сообщение в текущее лобби и очищает поле ввода.
      */
     private void sendChatMessage() {
         String text = messageField.getText().trim();
@@ -200,7 +202,7 @@ public class MessengerApp extends Application {
     }
 
     /**
-     * Завершает сеанс и возвращает пользователя на экран входа.
+     * Корректно завершает сеанс пользователя и возвращает интерфейс на экран авторизации.
      */
     private void logout() {
         networkClient.send(Protocol.CMD_LOGOUT);
@@ -209,9 +211,9 @@ public class MessengerApp extends Application {
     }
 
     /**
-     * Обрабатывает входящие сообщения от сервера в потоке JavaFX.
+     * Обрабатывает входящий пакет от сервера в потоке графического интерфейса JavaFX.
      *
-     * @param rawMessage строка, полученная от сервера
+     * @param rawMessage сырая строка ответа, полученная от сервера
      */
     private void handleServerMessage(String rawMessage) {
         Platform.runLater(() -> {
@@ -229,9 +231,9 @@ public class MessengerApp extends Application {
     }
 
     /**
-     * Открывает окно чата и заполняет список доступных лобби.
+     * Переключает окно на сцену чата и заполняет список доступных пользователю лобби.
      *
-     * @param lobbiesCsv названия лобби через запятую
+     * @param lobbiesCsv строка с названиями лобби, разделенными запятой
      */
     private void openChatWithLobbies(String lobbiesCsv) {
         showChatScene();
@@ -242,9 +244,9 @@ public class MessengerApp extends Application {
     }
 
     /**
-     * Добавляет входящее сообщение в текстовую область чата.
+     * Добавляет входящее сообщение чата в текстовую область переписки.
      *
-     * @param parts части команды {@code CHAT|lobby|sender: text}
+     * @param parts части пакета {@code CHAT|лобби|автор: текст}
      */
     private void appendChatMessage(String[] parts) {
         if (chatArea != null && parts.length >= 3) {
@@ -253,9 +255,9 @@ public class MessengerApp extends Application {
     }
 
     /**
-     * Выводит системное сообщение в активную строку статуса.
+     * Отображает системное уведомление или сообщение об ошибке на текущей активной сцене.
      *
-     * @param text текст уведомления
+     * @param text текст статусного сообщения
      */
     private void showStatusMessage(String text) {
         if (chatArea != null && primaryStage.getScene().getRoot() instanceof BorderPane) {
@@ -267,7 +269,7 @@ public class MessengerApp extends Application {
     }
 
     /**
-     * Обрабатывает неожиданный разрыв соединения с сервером.
+     * Обрабатывает разрыв соединения с сервером и возвращает пользователя на экран входа.
      */
     private void handleDisconnect() {
         Platform.runLater(() -> {
@@ -277,7 +279,7 @@ public class MessengerApp extends Application {
     }
 
     /**
-     * Запускает JavaFX-приложение.
+     * Запускает графическое приложение JavaFX.
      *
      * @param args аргументы командной строки
      */

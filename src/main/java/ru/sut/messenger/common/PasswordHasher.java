@@ -15,15 +15,15 @@ public final class PasswordHasher {
     private static final int SALT_LENGTH_BYTES = 16;
 
     /**
-     * Приватный конструктор для предотвращения создания экземпляров утилитного класса.
+     * Закрытый конструктор для предотвращения создания экземпляров утилитного класса.
      */
     private PasswordHasher() {
     }
 
     /**
-     * Генерирует случайную криптографическую соль в формате Base64.
+     * Генерирует криптографически стойкую случайную соль длиной 16 байт.
      *
-     * @return строка соли в кодировке Base64
+     * @return случайная соль в кодировке Base64
      */
     public static String generateSalt() {
         byte[] salt = new byte[SALT_LENGTH_BYTES];
@@ -32,12 +32,12 @@ public final class PasswordHasher {
     }
 
     /**
-     * Вычисляет хэш пароля с добавлением соли по алгоритму SHA-256.
+     * Вычисляет криптографический хэш пароля с использованием указанной соли по алгоритму SHA-256.
      *
      * @param password исходный пароль пользователя
-     * @param salt     соль в формате Base64
+     * @param salt     случайная соль в кодировке Base64
      * @return хэш пароля в кодировке Base64
-     * @throws IllegalStateException если алгоритм SHA-256 недоступен в JVM
+     * @throws IllegalStateException если алгоритм SHA-256 недоступен в текущей JVM
      */
     public static String hashPassword(String password, String salt) {
         try {
@@ -51,12 +51,12 @@ public final class PasswordHasher {
     }
 
     /**
-     * Проверяет соответствие введенного пароля сохраненному хэшу.
+     * Проверяет соответствие введенного пароля сохраненному эталонному хэшу с защитой от атак по времени.
      *
      * @param rawPassword  введенный пользователем пароль
-     * @param salt         соль пользователя
-     * @param expectedHash ожидаемый хэш из хранилища
-     * @return {@code true}, если пароль верен, иначе {@code false}
+     * @param salt         сохраненная соль пользователя
+     * @param expectedHash эталонный хэш пароля из хранилища
+     * @return {@code true}, если пароль верный; {@code false} в противном случае или при {@code null}-аргументах
      */
     public static boolean verifyPassword(String rawPassword, String salt, String expectedHash) {
         if (rawPassword == null || salt == null || expectedHash == null) {

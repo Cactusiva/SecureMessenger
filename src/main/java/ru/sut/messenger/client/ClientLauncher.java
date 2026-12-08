@@ -6,7 +6,7 @@ package ru.sut.messenger.client;
 public class ClientLauncher {
 
     /**
-     * Точка входа клиентского приложения.
+     * Точка входа для запуска клиентского приложения без явного указания параметров {@code --module-path}.
      *
      * @param args аргументы командной строки
      */

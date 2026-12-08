@@ -4,7 +4,11 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import ru.sut.messenger.common.Protocol;
 
-import java.io.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
+import java.io.PrintWriter;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.util.Optional;
@@ -23,16 +27,20 @@ public class ClientHandler implements Runnable {
     private String currentLobby;
 
     /**
-     * Создает обработчик для принятого клиентского сокета.
+     * Создает обработчик для принятого клиентского TCP-сокета.
      *
-     * @param socket клиентский TCP-сокет
-     * @param server ссылка на экземпляр сервера
+     * @param socket сокет подключившегося клиента
+     * @param server ссылка на главный экземпляр сервера {@link ChatServer}
      */
     public ClientHandler(Socket socket, ChatServer server) {
         this.socket = socket;
         this.server = server;
     }
 
+    /**
+     * Основной цикл потока обработки клиента: открывает потоки ввода-вывода,
+     * построчно считывает команды протокола и закрывает соединение при выходе или обрыве связи.
+     */
     @Override
     public void run() {
         String remoteAddress = socket.getRemoteSocketAddress().toString();
@@ -55,19 +63,31 @@ public class ClientHandler implements Runnable {
         }
     }
 
-
+    /**
+     * Отправляет текстовый пакет протокола данному клиенту.
+     *
+     * @param message сформированная строка ответа сервера
+     */
     public void sendMessage(String message) {
         if (out != null) {
             out.println(message);
         }
     }
 
-
+    /**
+     * Возвращает имя лобби, в котором в данный момент находится клиент.
+     *
+     * @return название текущего лобби или {@code null}, если лобби еще не выбрано
+     */
     public String getCurrentLobby() {
         return currentLobby;
     }
 
-
+    /**
+     * Разбирает входящую строку команды и передает управление соответствующему обработчику.
+     *
+     * @param rawLine исходная строка, полученная от клиента
+     */
     private void handleCommand(String rawLine) {
         String[] parts = rawLine.split("\\" + Protocol.DELIMITER, 3);
         String command = parts[0];
@@ -82,7 +102,11 @@ public class ClientHandler implements Runnable {
         }
     }
 
-
+    /**
+     * Обрабатывает команду регистрации нового пользователя {@code REGISTER}.
+     *
+     * @param parts части команды, разделенные {@link Protocol#DELIMITER}
+     */
     private void processRegister(String[] parts) {
         if (parts.length < 3) {
             sendError("Неверный формат команды регистрации");
@@ -96,7 +120,11 @@ public class ClientHandler implements Runnable {
         }
     }
 
-
+    /**
+     * Обрабатывает команду аутентификации {@code LOGIN} и отправляет клиенту список разрешенных лобби.
+     *
+     * @param parts части команды, разделенные {@link Protocol#DELIMITER}
+     */
     private void processLogin(String[] parts) {
         if (parts.length < 3) {
             sendError("Неверный формат команды входа");
@@ -116,7 +144,11 @@ public class ClientHandler implements Runnable {
         LOGGER.info("User {} authenticated successfully", currentUser.getUsername());
     }
 
-
+    /**
+     * Обрабатывает команду входа в лобби {@code JOIN} с проверкой прав доступа пользователя.
+     *
+     * @param parts части команды, разделенные {@link Protocol#DELIMITER}
+     */
     private void processJoin(String[] parts) {
         if (currentUser == null) {
             sendError("Сначала выполните вход");
@@ -138,7 +170,11 @@ public class ClientHandler implements Runnable {
                 "Пользователь " + currentUser.getUsername() + " присоединился к лобби");
     }
 
-
+    /**
+     * Обрабатывает команду отправки сообщения {@code MSG} и рассылает его участникам текущего лобби.
+     *
+     * @param parts части команды, разделенные {@link Protocol#DELIMITER}
+     */
     private void processChatMessage(String[] parts) {
         if (currentUser == null || currentLobby == null) {
             sendError("Сначала войдите в систему и выберите лобби");
@@ -151,11 +187,18 @@ public class ClientHandler implements Runnable {
         server.broadcastToLobby(currentLobby, currentUser.getUsername(), text);
     }
 
-
+    /**
+     * Отправляет клиенту сообщение об ошибке с префиксом {@link Protocol#RESP_ERROR}.
+     *
+     * @param reason текстовое описание причины ошибки
+     */
     private void sendError(String reason) {
         sendMessage(Protocol.RESP_ERROR + Protocol.DELIMITER + reason);
     }
 
+    /**
+     * Завершает сеанс клиента, удаляет его из списка активных подключений сервера и закрывает сокет.
+     */
     private void disconnect() {
         server.removeClient(this);
         if (currentUser != null) {
