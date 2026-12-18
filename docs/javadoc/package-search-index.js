@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html"},{"l":"ru.sut.messenger.client"},{"l":"ru.sut.messenger.common"},{"l":"ru.sut.messenger.server"}];updateSearchResults();
